@@ -10,8 +10,8 @@ const STORAGE_KEYS = {
 // Puedes pegar aquí tus credenciales de Supabase si deseas que vengan fijas en el código,
 // o configurarlas directamente desde el Panel Admin en tu teléfono:
 const PRESET_SUPABASE = {
-  url: '',
-  anonKey: ''
+  url: 'https://gpkexhqxtltlpgczkfmn.supabase.co',
+  anonKey: 'sb_publishable_Gll3kvtFHHy1jeG8zU7q1g_Y23fbtfX'
 };
 
 const CATEGORIES = [
