@@ -1,1 +1,16 @@
+/* Estilos complementarios para URBAN VIBE PE */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
+.product-card:hover .product-image {
+  transform: scale(1.04);
+}
+
+.product-image {
+  transition: transform 0.35s ease;
+}
