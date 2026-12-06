@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URBAN VIBE PE — Catálogo de Moda Urbana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased selection:bg-stone-900 selection:text-white">
+
+  <!-- ==================== VISTA PRINCIPAL: TIENDA / CATÁLOGO ==================== -->
+  <div id="store-view" class="min-h-screen flex flex-col">
+
+    <!-- Navbar limpia orientada a compras (sin enlaces de admin ni datos de pago) -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="#top" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 group">
+          <span class="w-9 h-9 rounded-lg bg-stone-900 text-white font-black text-sm tracking-tight flex items-center justify-center group-hover:bg-amber-500 group-hover:text-stone-950 transition">
+            UV
+          </span>
+          <div class="leading-tight">
+            <span class="font-extrabold tracking-tight text-lg block">URBAN VIBE <span class="text-amber-600">PE</span></span>
+            <span class="text-[11px] text-stone-500 hidden sm:block">Moda Urbana • Trujillo &amp; Envíos Perú</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-stone-600">
+          <button type="button" onclick="selectCategory('all')" class="hover:text-stone-950 transition">Catálogo</button>
+          <button type="button" onclick="selectCategory('Polos & Tops')" class="hover:text-stone-950 transition">Polos</button>
+          <button type="button" onclick="selectCategory('Casacas & Poleras')" class="hover:text-stone-950 transition">Casacas</button>
+          <button type="button" onclick="selectCategory('Pantalones & Jeans')" class="hover:text-stone-950 transition">Pantalones</button>
+          <button type="button" onclick="selectCategory('Vestidos & Conjuntos')" class="hover:text-stone-950 transition">Conjuntos</button>
+          <button type="button" onclick="selectCategory('Accesorios')" class="hover:text-stone-950 transition">Accesorios</button>
+        </nav>
+
+        <button
+          id="header-cart-btn"
+          type="button"
+          onclick="openCartDrawer()"
+          class="inline-flex items-center gap-2.5 bg-stone-900 hover:bg-stone-800 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-sm transition active:scale-[0.99]"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span>Carrito</span>
+          <span id="header-cart-count" class="bg-amber-400 text-stone-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+          <span id="header-cart-subtotal" class="hidden sm:inline text-stone-300 font-medium">S/ 0.00</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero limpio de catálogo -->
+    <section class="bg-stone-900 text-white border-b border-stone-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div class="max-w-2xl space-y-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-amber-400/15 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">
+            Nueva Temporada • Precios en Soles (S/)
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+            Estilo urbano listo para armar tu outfit.
+          </h1>
+          <p class="text-stone-300 text-sm sm:text-base max-w-xl">
+            Explora nuestras prendas por categoría, filtra por talla o presupuesto y arma tu carrito en segundos. Envíos locales en Trujillo y despachos a todo el Perú.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onclick="document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' })"
+            class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold px-5 py-3 rounded-xl text-sm transition"
+          >
+            Explorar Catálogo
+          </button>
+          <button
+            type="button"
+            onclick="openCartDrawer()"
+            class="bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold px-5 py-3 rounded-xl text-sm transition"
+          >
+            Ver Mi Carrito
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección de Catálogo, Categorías y Filtros -->
+    <main id="catalog-section" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+      <!-- Pestañas de Categoría con Contadores -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-stone-500">Categorías</h2>
+          <span id="catalog-results-counter" class="text-xs font-medium text-stone-500">Mostrando 0 prendas</span>
+        </div>
+        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar"></div>
+      </div>
+
+      <!-- Barra de Filtros Combinables -->
+      <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-2xs space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Buscador -->
+          <div class="relative">
+            <label for="filter-search" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Buscar prenda</label>
+            <input
+              id="filter-search"
+              type="text"
+              oninput="applyFilters()"
+              placeholder="Ej. Oversize, cargo, casaca..."
+              class="w-full rounded-xl border border-stone-300 bg-stone-50 focus:bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900"
+            />
+          </div>
+
+          <!-- Filtro por Talla -->
+          <div>
+            <label for="filter-size" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Talla disponible</label>
+            <select
+              id="filter-size"
+              onchange="applyFilters()"
+              class="w-full rounded-xl border border-stone-300 bg-stone-50 focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900"
+            >
+              <option value="all">Todas las tallas</option>
+              <option value="S">Talla S</option>
+              <option value="M">Talla M</option>
+              <option value="L">Talla L</option>
+              <option value="XL">Talla XL</option>
+              <option value="Única">Talla Única</option>
+            </select>
+          </div>
+
+          <!-- Filtro por Rango de Precio -->
+          <div>
+            <label for="filter-price" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Rango de precio (S/)</label>
+            <select
+              id="filter-price"
+              onchange="applyFilters()"
+              class="w-full rounded-xl border border-stone-300 bg-stone-50 focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900"
+            >
+              <option value="all">Todos los precios</option>
+              <option value="0-60">Hasta S/ 60.00</option>
+              <option value="60-120">S/ 60.00 – S/ 120.00</option>
+              <option value="120-9999">Más de S/ 120.00</option>
+            </select>
+          </div>
+
+          <!-- Ordenamiento -->
+          <div>
+            <label for="filter-sort" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1">Ordenar por</label>
+            <select
+              id="filter-sort"
+              onchange="applyFilters()"
+              class="w-full rounded-xl border border-stone-300 bg-stone-50 focus:bg-white px-3.5 py-2 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900"
+            >
+              <option value="featured">Destacados</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+              <option value="offers">Solo ofertas</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Chips de filtros activos + Botón limpiar -->
+        <div id="active-filters-bar" class="hidden flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
+          <div id="active-filter-chips" class="flex flex-wrap items-center gap-2"></div>
+          <button
+            type="button"
+            onclick="resetAllFilters()"
+            class="text-xs font-bold text-stone-600 hover:text-stone-950 underline underline-offset-2"
+          >
+            Limpiar todos los filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor Dinámico de Productos / Secciones por Categoría -->
+      <div id="catalog-container" class="space-y-12"></div>
+    </main>
+
+    <!-- Footer limpio -->
+    <footer class="bg-white border-t border-stone-200 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+        <div class="flex items-center gap-2">
+          <span
+            id="footer-logo-badge"
+            onclick="handleSecretLogoClick()"
+            class="w-6 h-6 rounded bg-stone-900 text-white font-black text-[10px] inline-flex items-center justify-center cursor-pointer select-none"
+          >UV</span>
+          <span id="footer-copyright" ondblclick="openAdminLoginModal()" class="cursor-pointer select-none">
+            © 2026 URBAN VIBE PE. Todos los derechos reservados.
+          </span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span>Atención de pedidos por WhatsApp</span>
+          <span>•</span>
+          <span>Trujillo, Perú</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Barra flotante de carrito en móvil -->
+    <div id="mobile-cart-bar" class="fixed bottom-4 inset-x-4 z-20 md:hidden">
+      <button
+        type="button"
+        onclick="openCartDrawer()"
+        class="w-full bg-stone-900 text-white rounded-2xl px-5 py-3.5 shadow-xl flex items-center justify-between text-sm font-bold"
+      >
+        <span class="flex items-center gap-2">
+          <span class="bg-amber-400 text-stone-950 text-xs font-black px-2 py-0.5 rounded-full" id="mobile-cart-count">0</span>
+          <span>Ver Bolsa de Compras</span>
+        </span>
+        <span id="mobile-cart-subtotal" class="text-amber-300">S/ 0.00</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER DEL CARRITO DE COMPRAS ==================== -->
+  <div id="cart-backdrop" onclick="closeCartDrawer()" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs z-40 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside
+    id="cart-drawer"
+    aria-label="Carrito de compras"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+      <div>
+        <h2 class="text-lg font-extrabold text-stone-900">Tu Carrito</h2>
+        <p id="cart-items-summary" class="text-xs text-stone-500">0 prendas seleccionadas</p>
+      </div>
+      <button type="button" onclick="closeCartDrawer()" class="p-2 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-stone-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="cart-items-list" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+    <div id="cart-footer" class="border-t border-stone-200 p-5 bg-stone-50 space-y-4">
+      <div>
+        <label for="shipping-method" class="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">Método de entrega</label>
+        <select
+          id="shipping-method"
+          onchange="renderCart()"
+          class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900"
+        >
+          <option value="trujillo|8">Delivery Local Trujillo (+ S/ 8.00)</option>
+          <option value="nacional|15">Envío Nacional Shalom / Olva (+ S/ 15.00)</option>
+          <option value="recojo|0">Recojo en Punto de Entrega (Gratis)</option>
+        </select>
+      </div>
+
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-stone-600">
+          <span>Subtotal</span>
+          <span id="cart-subtotal-val" class="font-semibold">S/ 0.00</span>
+        </div>
+        <div class="flex justify-between text-stone-600">
+          <span>Envío</span>
+          <span id="cart-shipping-val" class="font-semibold">S/ 8.00</span>
+        </div>
+        <div class="flex justify-between text-base font-black text-stone-900 pt-2 border-t border-stone-200">
+          <span>Total a pagar</span>
+          <span id="cart-total-val">S/ 8.00</span>
+        </div>
+      </div>
+
+      <button
+        id="proceed-to-yape-btn"
+        type="button"
+        onclick="openCheckoutModal()"
+        disabled
+        class="w-full bg-stone-900 hover:bg-stone-800 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl text-sm transition shadow-sm"
+      >
+        Continuar al Pago con Yape
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL DE PAGO YAPE + ENVÍO WHATSAPP ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-stone-950/75 backdrop-blur-xs overflow-y-auto p-4">
+    <div class="min-h-full flex items-center justify-center py-6">
+      <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-stone-200 overflow-hidden">
+        <div class="px-6 py-4 bg-stone-900 text-white flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Paso Final • Pago Yape</span>
+            <h2 class="text-lg font-extrabold">Confirmar Pedido y Comprobante</h2>
+          </div>
+          <button type="button" onclick="closeCheckoutModal()" class="p-2 rounded-lg text-stone-300 hover:text-white hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Formulario de Pago Yape -->
+        <form id="yape-checkout-form" onsubmit="submitYapeOrder(event)" class="p-6 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Datos de Yape -->
+            <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4 flex flex-col items-center text-center space-y-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-purple-900 bg-purple-200/80 px-3 py-1 rounded-full">
+                Paga con Yape
+              </span>
+              <div class="w-40 h-40 bg-white border border-purple-200 rounded-xl p-2 flex items-center justify-center shadow-2xs">
+                <img id="yape-qr-img" src="" alt="Código QR Yape" class="w-full h-full object-contain rounded-lg" />
+              </div>
+              <div class="space-y-0.5">
+                <p id="yape-holder-display" class="text-sm font-extrabold text-stone-900"></p>
+                <p class="text-xs text-stone-600">Número Yape: <strong id="yape-phone-display" class="text-purple-950 font-mono"></strong></p>
+              </div>
+              <button
+                type="button"
+                onclick="copyYapeNumber()"
+                class="inline-flex items-center gap-1.5 text-xs font-bold bg-purple-900 hover:bg-purple-950 text-white px-3.5 py-2 rounded-lg transition"
+              >
+                Copiar Número Yape
+              </button>
+              <div class="w-full pt-2 border-t border-purple-200/80 flex justify-between items-center text-sm">
+                <span class="text-purple-900 font-semibold">Monto exacto:</span>
+                <span id="checkout-total-amount" class="text-lg font-black text-purple-950">S/ 0.00</span>
+              </div>
+            </div>
+
+            <!-- Datos del Cliente y Captura -->
+            <div class="space-y-3.5">
+              <div>
+                <label for="customer-name" class="block text-xs font-bold text-stone-700 mb-1">Nombre completo *</label>
+                <input id="customer-name" type="text" required placeholder="Ej. Carlos Mendoza" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+              <div>
+                <label for="customer-phone" class="block text-xs font-bold text-stone-700 mb-1">Tu WhatsApp / Celular *</label>
+                <input id="customer-phone" type="tel" required placeholder="Ej. 987654321" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+              <div>
+                <label for="customer-address" class="block text-xs font-bold text-stone-700 mb-1">Dirección o referencia de entrega *</label>
+                <input id="customer-address" type="text" required placeholder="Ej. Av. Larco 450, Trujillo / Agencia" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+              <div>
+                <label for="yape-operation-code" class="block text-xs font-bold text-stone-700 mb-1">N° de operación Yape *</label>
+                <input id="yape-operation-code" type="text" required placeholder="Ej. 0482915" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-stone-900" />
+              </div>
+              <div>
+                <label for="yape-receipt-file" class="block text-xs font-bold text-stone-700 mb-1">Captura de pantalla Yape *</label>
+                <input id="yape-receipt-file" type="file" accept="image/*" required onchange="handleReceiptPreview(event)" class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-stone-900 file:text-white hover:file:bg-stone-800" />
+                <div id="receipt-preview-box" class="mt-2 hidden">
+                  <img id="receipt-preview-img" src="" alt="Vista previa captura Yape" class="h-24 rounded-lg border border-stone-200 object-contain bg-stone-50 p-1" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-stone-200">
+            <button type="button" onclick="closeCheckoutModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold text-stone-700 hover:bg-stone-50">
+              Volver
+            </button>
+            <button type="submit" id="submit-order-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm transition">
+              Registrar Pedido e Ir a WhatsApp
+            </button>
+          </div>
+        </form>
+
+        <!-- Pantalla de Confirmación y Envío a WhatsApp -->
+        <div id="order-confirmation-box" class="hidden p-6 space-y-5">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold">✓</div>
+            <div>
+              <h3 class="font-extrabold text-emerald-950 text-base">Pedido Registrado (<span id="confirmed-order-code"></span>)</h3>
+              <p class="text-xs text-emerald-800 mt-0.5">
+                Envía el comprobante detallado al WhatsApp de pedidos y adjunta tu captura de Yape en el chat.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-stone-900 text-stone-100 rounded-2xl p-4 text-xs font-mono whitespace-pre-wrap max-h-56 overflow-y-auto" id="confirmed-summary-text"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <a
+              id="whatsapp-direct-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="sm:col-span-3 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm shadow-sm transition text-center"
+            >
+              <span>Enviar Pedido a WhatsApp (+51 993 942 130)</span>
+            </a>
+
+            <button
+              type="button"
+              onclick="copyOrderSummary()"
+              class="inline-flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold py-2.5 px-3 rounded-xl text-xs transition"
+            >
+              Copiar Detalle
+            </button>
+
+            <button
+              type="button"
+              id="download-receipt-btn"
+              onclick="downloadReceiptImage()"
+              class="inline-flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold py-2.5 px-3 rounded-xl text-xs transition"
+            >
+              Descargar Captura
+            </button>
+
+            <button
+              type="button"
+              onclick="closeCheckoutModal()"
+              class="inline-flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition"
+            >
+              Seguir Comprando
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE ACCESO ADMIN CON PIN ==================== -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 text-white w-full max-w-sm rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Acceso Privado</span>
+        <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div>
+        <h2 class="text-lg font-black">Panel de Administración</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Ingresa el PIN de administrador para gestionar pedidos, inventario y nube.</p>
+      </div>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input
+          id="admin-pin-input"
+          type="password"
+          required
+          placeholder="Ingresa PIN (2026)"
+          class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+        />
+        <p id="admin-pin-error" class="text-xs text-rose-400 hidden">PIN incorrecto. Intenta nuevamente.</p>
+        <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm transition">
+          Ingresar al Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== VISTA ADMINISTRATIVA OSCURA (#admin-view) ==================== -->
+  <div id="admin-view" class="hidden min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <header class="sticky top-0 z-30 bg-slate-900 border-b border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 text-[11px] font-black uppercase tracking-wider">
+            MODO ADMINISTRADOR ACTIVO
+          </span>
+          <span class="font-extrabold text-sm sm:text-base tracking-tight hidden sm:inline">GESTIÓN DE TIENDA • URBAN VIBE PE</span>
+          <span id="cloud-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+            Modo Local
+          </span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            onclick="exitAdminToStore()"
+            class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition"
+          >
+            Ver Tienda
+          </button>
+          <button
+            type="button"
+            onclick="logoutAdmin()"
+            class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition"
+          >
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <!-- KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ventas Aprobadas</p>
+          <p id="admin-kpi-approved" class="text-2xl font-black text-emerald-400 mt-1">S/ 0.00</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pedidos Pendientes</p>
+          <p id="admin-kpi-pending" class="text-2xl font-black text-amber-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Prendas</p>
+          <p id="admin-kpi-products" class="text-2xl font-black text-white mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Pestañas Admin -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button id="admin-tab-orders" type="button" onclick="switchAdminTab('orders')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950">
+          Pedidos Yape
+        </button>
+        <button id="admin-tab-inventory" type="button" onclick="switchAdminTab('inventory')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Inventario de Ropa
+        </button>
+        <button id="admin-tab-settings" type="button" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          Configuración Yape, WhatsApp y Nube
+        </button>
+      </div>
+
+      <!-- Panel Pedidos -->
+      <section id="admin-panel-orders" class="space-y-4"></section>
+
+      <!-- Panel Inventario -->
+      <section id="admin-panel-inventory" class="hidden space-y-6">
+        <form onsubmit="addNewProduct(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-bold text-slate-400 mb-1">Nombre de la prenda *</label>
+            <input id="new-prod-name" type="text" required placeholder="Ej. Casaca Bomber Negra" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Categoría *</label>
+            <select id="new-prod-category" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="Polos & Tops">Polos &amp; Tops</option>
+              <option value="Casacas & Poleras">Casacas &amp; Poleras</option>
+              <option value="Pantalones & Jeans">Pantalones &amp; Jeans</option>
+              <option value="Vestidos & Conjuntos">Vestidos &amp; Conjuntos</option>
+              <option value="Accesorios">Accesorios</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Precio (S/) *</label>
+            <input id="new-prod-price" type="number" step="0.5" min="1" required placeholder="89.00" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Stock *</label>
+            <input id="new-prod-stock" type="number" min="1" required value="12" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2 px-4 rounded-xl text-sm transition">
+              + Agregar
+            </button>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-bold text-slate-400 mb-1">Tallas disponibles (separadas por coma)</label>
+            <input id="new-prod-sizes" type="text" value="S, M, L, XL" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-bold text-slate-400 mb-1">URL de imagen o foto desde tu teléfono</label>
+            <div class="flex gap-2">
+              <input id="new-prod-image" type="text" placeholder="https://... o sube foto" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white" />
+              <input id="new-prod-file" type="file" accept="image/*" onchange="handleNewProductImageFile(event)" class="text-xs text-slate-400 file:mr-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+            </div>
+          </div>
+        </form>
+
+        <div id="admin-inventory-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- Panel Configuración -->
+      <section id="admin-panel-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onsubmit="saveStoreSettings(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-extrabold text-white">1. Cobro Yape y WhatsApp de Pedidos</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">WhatsApp receptor de pedidos (formato internacional sin +)</label>
+            <input id="cfg-whatsapp" type="text" required class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Número Yape de cobro</label>
+            <input id="cfg-yape-phone" type="text" required class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2 text-sm text-white font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Titular de cuenta Yape</label>
+            <input id="cfg-yape-holder" type="text" required class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Imagen QR Yape personalizada (opcional)</label>
+            <input type="file" accept="image/*" onchange="handleCustomQrUpload(event)" class="text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white" />
+            <button type="button" onclick="resetCustomQr()" class="mt-2 block text-xs text-amber-400 hover:underline">Restaurar QR automático</button>
+          </div>
+          <button type="submit" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-sm transition">
+            Guardar Configuración Yape
+          </button>
+        </form>
+
+        <!-- Conexión Nube Supabase + Respaldo JSON -->
+        <div class="space-y-6">
+          <form onsubmit="saveSupabaseConfig(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-white">2. Sincronización Nube (Supabase Gratis)</h3>
+              <span id="supabase-panel-status" class="text-[11px] font-bold text-slate-400">Desconectado</span>
+            </div>
+            <p class="text-xs text-slate-400">
+              Pega tu <strong>Project URL</strong> y tu <strong>anon key</strong> de Supabase para que tus prendas y pedidos se guarden en la nube y todos tus clientes los vean al instante.
+            </p>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Supabase Project URL</label>
+              <input id="cfg-supabase-url" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2 text-sm text-white font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Supabase Anon Key (Publishable)</label>
+              <input id="cfg-supabase-key" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2 text-sm text-white font-mono" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs transition">
+                Conectar y Sincronizar Nube
+              </button>
+              <button type="button" onclick="syncLocalToSupabase()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition">
+                Subir Catálogo Actual a Nube
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+            <h3 class="text-base font-extrabold text-white">3. Respaldo Rápido JSON</h3>
+            <p class="text-xs text-slate-400">Descarga o restaura tu catálogo y pedidos en un archivo JSON desde tu teléfono.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportBackupJson()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition">
+                Exportar Respaldo (.json)
+              </button>
+              <label class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-4 py-2.5 rounded-xl text-xs transition cursor-pointer">
+                Importar Respaldo (.json)
+                <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast-notification" class="fixed bottom-20 md:bottom-6 right-5 z-50 hidden bg-stone-900 text-white border border-stone-700 px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-3">
+    <span id="toast-message"></span>
+    <button id="toast-action-btn" type="button" class="hidden bg-amber-400 text-stone-950 px-2.5 py-1 rounded-lg font-extrabold"></button>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
